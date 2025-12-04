@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mail Generator — Groww Premium</title>
+<style>
+:root {
+  --accent: #00e676;
+  --accent-glow: #1fff91;
+  --bg1: #070d1b;
+  --bg2: #0e1931;
+  --card-bg: rgba(255, 255, 255, 0.06);
+  --muted: #9da7b6;
+  --text: #f3f6fa;
+  --radius: 16px;
+}
+
+/* Reset and layout */
+* { box-sizing: border-box; }
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: linear-gradient(160deg, var(--bg1), var(--bg2));
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Top shimmer header */
+header {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  padding: 14px 0;
+  text-align: center;
+  background: linear-gradient(90deg, #0b1629, #0f203d);
+  color: var(--accent-glow);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.3px;
+  box-shadow: 0 1px 10px rgba(0,0,0,0.4);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  overflow: hidden;
+}
+header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.15), transparent);
+  animation: shimmer 4s infinite linear;
+}
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Container and card */
+.container {
+  width: 100%;
+  max-width: 900px;
+  padding: 100px 24px 40px; /* leave room for header */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.card {
+  width: 100%;
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 10px 50px rgba(0,0,0,0.7);
+  padding: 40px;
+  animation: fadeUp 0.6s ease;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Typography */
+h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--accent), var(--accent-glow));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+p.lead {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* Form styling */
+input[type="file"] {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  background: rgba(255,255,255,0.02);
+  color: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+input[type="file"]:hover {
+  border-color: var(--accent);
+  background: rgba(0,255,160,0.04);
+}
+
+.actions-row {
+  text-align: right;
+  margin-top: 14px;
+}
+button {
+  background: var(--accent);
+  color: #001b10;
+  border: none;
+  padding: 10px 22px;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 0 15px rgba(0,230,118,0.3);
+}
+button:hover {
+  background: var(--accent-glow);
+  transform: translateY(-2px);
+  box-shadow: 0 0 25px rgba(0,230,118,0.5);
+}
+
+/* Status loader */
+#status {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 14px;
+  min-height: 24px;
+}
+.spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.12);
+  border-top-color: var(--accent);
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+
+/* Result and error sections */
+.result, .error {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 10px;
+  font-family: "JetBrains Mono", monospace;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  font-size: 14px;
+}
+.result {
+  background: rgb(249, 255, 254);
+  color: #161616;
+  box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.error {
+  background: rgba(80, 0, 0, 0.6);
+  color: #ffd5d5;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+/* Footer */
+footer {
+  margin-top: 28px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  padding-top: 12px;
+}
+
+/* Responsiveness */
+@media (max-width: 700px) {
+  .card { padding: 28px; }
+  h1 { font-size: 24px; }
+}
+@media (max-height: 800px) {
+  body { align-items: flex-start; padding-top: 60px; }
+}
+</style>
+</head>
+<body>
+
+<header>🌱 Mail Generator — AI Powered</header>
+
+<div class="container">
+  <div class="card">
+    <h1>Generate Onboarding Emails</h1>
+    <p class="lead">Upload a candidate resume to automatically create a polished introduction email using AI-enhanced text logic.</p>
+
+    <form id="uploadForm">
+      <input id="fileInput" name="file" type="file" accept=".pdf,.doc,.docx" required />
+      <div class="actions-row">
+        <button id="submitBtn" type="submit">Generate Email</button>
+      </div>
+    </form>
+
+    <div id="status"></div>
+    <div id="output" class="result" style="display:none"></div>
+    <div id="error" class="error" style="display:none"></div>
+
+    <footer>
+      Developed by <strong>ZenLabs</strong> · Endpoint: 
+      <code>/Email From T@Z (System to Manager)</code>
+    </footer>
+  </div>
+</div>
+
+<script>
+const form = document.getElementById('uploadForm');
+const fileInput = document.getElementById('fileInput');
+const status = document.getElementById('status');
+const output = document.getElementById('output');
+const errorBox = document.getElementById('error');
+
+form.addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  output.style.display = 'none';
+  errorBox.style.display = 'none';
+  const file = fileInput.files[0];
+  if (!file) {
+    status.textContent = 'Please choose a file first.';
+    return;
+  }
+
+  // Animated AI-like status sequence
+  const stages = [
+    `<span class="spinner"></span> Uploading ${file.name}...`,
+    `<span class="spinner"></span> Analyzing content with AI...`,
+    `<span class="spinner"></span> Generating personalized email...`
+  ];
+  let i = 0;
+  status.innerHTML = stages[i];
+  const interval = setInterval(() => {
+    i++;
+    if (i < stages.length) status.innerHTML = stages[i];
+  }, 1000);
+
+  const fd = new FormData();
+  fd.append('file', file, file.name);
+
+  try {
+    const resp = await fetch('/generate-welcome-email', {
+
+      method: 'POST',
+      body: fd
+    });
+
+    clearInterval(interval);
+    let data;
+    const text = await resp.text();
+    try { data = JSON.parse(text); } catch { data = null; }
+
+    if (!resp.ok) {
+      errorBox.textContent =
+        `Status: ${resp.status} - ${resp.statusText}\n\n` +
+        (data ? JSON.stringify(data, null, 2) : text);
+      errorBox.style.display = 'block';
+      status.textContent = 'Server returned an error.';
+      return;
+    }
+
+    output.style.display = 'block';
+    output.textContent = `Subject: ${data.subject}\n\n${data.body}`;
+    status.innerHTML = '✅ Email generated successfully.';
+  } catch (err) {
+    clearInterval(interval);
+    errorBox.textContent = String(err);
+    errorBox.style.display = 'block';
+    status.textContent = 'Request failed.';
+  }
+});
+</script>
+
+</body>
+</html>
